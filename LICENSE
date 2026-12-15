@@ -1,0 +1,24 @@
+CuDi-Enhance (C++ inference for CuDi)
+=====================================
+
+本仓库的推理代码基于 CuDi 项目：
+
+    CuDi: Curve Distillation for Efficient and Controllable Exposure Adjustment
+    Chongyi Li, Chunle Guo, Ruicheng Feng, Shangchen Zhou, Chen Change Loy
+    IEEE Transactions on Pattern Analysis and Machine Intelligence (TPAMI), 2026
+
+上游 CuDi 仓库声明其实现仅限非商业学术研究使用（Attribution-NonCommercial 4.0
+International License）。因此本仓库的代码、以及由它调用的 CuDi 权重与模型
+(student.onnx)，均**仅限非商业学术研究使用**。任何商业用途请联系上游作者：
+
+    Chongyi Li  <lichongyi25@gmail.com>
+    Chunle Guo  <guochunle@nankai.edu.cn>
+
+参考图（曝光条件图 E）生成部分代码为本项目新增，同样遵循上述非商业限制。
+
+第三方依赖及其许可：
+  - OpenCV（Apache License 2.0）
+  - ONNX Runtime（MIT License）
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES
+OR OTHER LIABILITY ARISING FROM THE USE OF THIS SOFTWARE.

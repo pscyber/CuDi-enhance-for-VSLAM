@@ -1,0 +1,23 @@
+# 构建产物
+cpp/build/
+cpp/build_*/
+
+# 由 scripts/fetch_onnxruntime.sh 下载的 ONNX Runtime 预编译包（约 0.6 GB）
+cpp/third_party/onnxruntime/
+cpp/third_party/
+
+# 运行产生的图片 / 视频
+*.mp4
+*.avi
+/test_data/
+/results*/
+/output*/
+
+# Python / 编辑器
+__pycache__/
+*.py[cod]
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
