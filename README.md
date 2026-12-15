@@ -11,6 +11,18 @@ This project is a standalone C++ inference implementation built upon
 Controllable Exposure Adjustment, TPAMI 2026), extended with an original adaptive
 target-map generation scheme.
 
+### Demo
+
+<!-- 把 video 拖进 GitHub 网页里的 README 编辑器, 会得到 https://github.com/user-attachments/assets/<uuid> 这样的链接, 替换下面这一行即可 -->
+
+DEMO_VIDEO_PLACEHOLDER
+
+*2×2 comparison, same CuDi student network, only the exposure condition map differs:*
+**top-left** fixed `E = 0.2` (darkening) · **top-right** fixed `E = 0.5` ·
+**bottom-left** fixed `E = 0.8` (brightening) · **bottom-right** **ours** (automatic per-pixel
+target map). The fixed constants brighten or darken the whole frame uniformly, while ours adapts
+the exposure target per pixel and region.
+
 ### Motivation
 
 CuDi conditions its curve estimation on a **condition exposure map**, and in the original
