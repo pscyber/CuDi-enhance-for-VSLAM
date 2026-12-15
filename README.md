@@ -13,9 +13,9 @@ target-map generation scheme.
 
 ### Demo
 
-<!-- 把 video 拖进 GitHub 网页里的 README 编辑器, 会得到 https://github.com/user-attachments/assets/<uuid> 这样的链接, 替换下面这一行即可 -->
 
-DEMO_VIDEO_PLACEHOLDER
+https://github.com/user-attachments/assets/d951e41c-93c6-4a0b-98c2-ab6bd25b4c43
+
 
 *2×2 comparison, same CuDi student network, only the exposure condition map differs:*
 **top-left** fixed `E = 0.2` (darkening) · **top-right** fixed `E = 0.5` ·
