@@ -1,8 +1,66 @@
 # CuDi-Enhance (C++ 推理)
 
-[![repo](https://img.shields.io/badge/github-pscyber%2Fcudi--enhance-blue)](https://github.com/pscyber/cudi-enhance)
+[![repo](https://img.shields.io/badge/github-pscyber%2FCuDi--enhance--for--VSLAM-blue)](https://github.com/pscyber/CuDi-enhance-for-VSLAM)
 
-> 仓库地址：<https://github.com/pscyber/cudi-enhance>　·　问题反馈：[Issues](https://github.com/pscyber/cudi-enhance/issues)
+> 仓库地址：<https://github.com/pscyber/CuDi-enhance-for-VSLAM>　·　问题反馈：[Issues](https://github.com/pscyber/CuDi-enhance-for-VSLAM/issues)
+
+## Overview
+
+This project is a standalone C++ inference implementation built upon
+[CuDi](https://github.com/Li-Chongyi/CuDi) (Curve Distillation for Efficient and
+Controllable Exposure Adjustment, TPAMI 2026), extended with an original adaptive
+target-map generation scheme.
+
+### Motivation
+
+CuDi conditions its curve estimation on a **condition exposure map**, and in the original
+implementation that map is a single **global constant** (e.g. 0.65 for underexposure
+correction, 0.2 for overexposure correction) that has to be chosen **manually** for each
+input image. Inside a real-time **VSLAM** pipeline this is a real limitation: every frame
+would need a hand-picked exposure value, and a single constant cannot follow a scene whose
+regions are over- and under-exposed at the same time.
+
+### Our approach: automatic, per-pixel target exposure map
+
+Instead of one global constant, we synthesise the target exposure map for every frame
+automatically:
+
+- **Retinex-based illumination decomposition** — a multi-scale Retinex (MSR) model separates
+  the illumination component from the frame, giving a low-frequency lighting field that is
+  independent of surface reflectance.
+- **Grid-based illumination smoothing** — the illumination is pooled into a 50×50 grid, where
+  neighbouring cells exchange information through iterative message passing, so the field
+  varies smoothly across the image.
+- **Per-pixel target derivation** — the smoothed illumination is spatially upsampled and
+  inverted into an exposure target (`E = clamp(1 − L, 0.2, 0.8)`). Every pixel therefore gets
+  **its own target value** instead of sharing one global constant: dark regions are assigned
+  large exposure values, well-exposed or bright regions small ones.
+
+This gives **online, adaptive reference-map setting** — no manual tuning, no per-frame user
+interaction.
+
+### Results
+
+- Effective correction for **over-exposed**, **under-exposed**, and **mixed (simultaneously
+  over- and under-exposed)** images: the local per-pixel target brightens dark regions
+  without blowing out the bright ones.
+- Helps maintain the **accuracy of visual SLAM**, since illumination is normalised
+  consistently across frames rather than being governed by one hand-set global value.
+
+### Deployment
+
+- Written in **C++** with **ONNX Runtime** (the student network is exported to ONNX) and
+  OpenCV — **no Python, no PyTorch** needed at inference time.
+- **CUDA-accelerated**, with automatic fallback to CPU when no GPU is available.
+- **~15 ms of pure computation per 720×1080 frame** (reference map ≈ 7 ms, preprocessing
+  ≈ 4 ms, network inference ≈ 4 ms), fitting the frame budget of a real-time VSLAM pipeline.
+- A single self-contained binary mapping an input RGB frame to an enhanced frame, so it is
+  **plug-and-play for any VSLAM front-end** (feature-based or direct).
+
+---
+
+## 中文说明
+
 
 [Cudi](https://arxiv.org/abs/2207.14273)（TPAMI 2026，*CuDi: Curve Distillation for Efficient and Controllable Exposure Adjustment*）的**纯 C++ 推理实现**：
 输入一张照片 → 快速算出**参考图（曝光条件图 E）** → 原图 + E 送入 [ONNX](https://onnx.ai/) 的学生网络 → 输出增强图。
@@ -51,8 +109,8 @@ conda install -c conda-forge libopencv cmake gxx_linux-64
 ## 构建
 
 ```bash
-git clone https://github.com/pscyber/cudi-enhance.git
-cd cudi-enhance/cpp
+git clone https://github.com/pscyber/CuDi-enhance-for-VSLAM.git
+cd CuDi-enhance-for-VSLAM/cpp
 
 # 1) 下载 ONNX Runtime 的 C++ 预编译包（只有头文件和 .so）到 cpp/third_party/onnxruntime/
 bash scripts/fetch_onnxruntime.sh              # 默认 1.19.2 CPU 版
@@ -191,4 +249,4 @@ cmake --install . --prefix /usr/local
 ## 作者
 
 - GitHub: [@pscyber](https://github.com/pscyber)
-- 问题与建议：欢迎提 [Issue](https://github.com/pscyber/cudi-enhance/issues)
+- 问题与建议：欢迎提 [Issue](https://github.com/pscyber/CuDi-enhance-for-VSLAM/issues)
